@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GATITO.EXE</title>
+<meta name="claude:search" content="Regalo digital interactivo de amistad para Daniel, apodado Gatito. Pantalla de arranque tipo programa retro, menú, máquina de sorpresas, terminal con comandos secretos, minijuego de lasañas y Chocomilk, trivia de amistad y carta final. Estilo terminal en azules y negros.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6eefb;--fg:#091630;--panel:#f5f8ff;--ac:#1a4fd6;--ac2:#0b2a6b;--mut:#465d86;--line:#091630;--ok:#0f7a6a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#050a16;--fg:#dce9ff;--panel:#0d1730;--ac:#4da3ff;--ac2:#1f4fa8;--mut:#7f96bf;--line:#8fb8ff;--ok:#5fd4c4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#050a16;--fg:#dce9ff;--panel:#0d1730;--ac:#4da3ff;--ac2:#1f4fa8;--mut:#7f96bf;--line:#8fb8ff;--ok:#5fd4c4;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:500 17px/1.5 Nunito,system-ui,sans-serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+h1,h2{font-family:VT323,"Courier New",monospace;font-weight:400;margin:0 0 8px;line-height:1}
+h1{font-size:clamp(52px,16vw,92px);color:var(--ac)}
+h2{font-size:38px;color:var(--ac)}
+.win{background:var(--panel);border:3px solid var(--line);box-shadow:6px 6px 0 var(--ac2);padding:18px;margin-bottom:16px}
+.bar{font-family:VT323,monospace;font-size:20px;border-bottom:3px solid var(--line);margin:-18px -18px 14px;padding:4px 12px;background:var(--ac);color:var(--bg);display:flex;justify-content:space-between}
+.mono{font-family:VT323,"Courier New",monospace;font-size:22px}
+button{font:800 16px Nunito,sans-serif;background:var(--ac);color:var(--bg);border:3px solid var(--line);padding:10px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--line)}
+button:active{transform:translate(3px,3px);box-shadow:none}
+button.alt{background:var(--panel);color:var(--fg)}
+button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline:3px dashed var(--ac);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid button{text-align:left;padding:14px 12px}
+.grid small{display:block;font-weight:500;opacity:.85}
+.grid button:last-child:nth-child(odd){grid-column:1/-1}
+.bell{height:14px;border:3px solid var(--line);background:var(--bg);margin:14px 0}
+.bell i{display:block;height:100%;width:0;background:var(--ac)}
+.cat{font-family:"Courier New",monospace;white-space:pre;font-size:15px;line-height:1.1;color:var(--ac2);margin:0 0 8px}
+.back{margin-top:12px}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);background:var(--ok);color:var(--bg);border:3px solid var(--line);padding:10px 16px;font-weight:800;transition:transform .3s;max-width:90vw;z-index:9;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+.msg{min-height:110px;font-size:21px;display:flex;align-items:center}
+#term{background:#02050d;color:#6cb6ff;font-family:VT323,"Courier New",monospace;font-size:21px;padding:12px;height:300px;overflow:auto;white-space:pre-wrap;border:3px solid var(--line)}
+#term input{background:transparent;border:0;color:#fff;font:inherit;width:70%;outline:0}
+canvas{width:100%;max-width:340px;display:block;margin:0 auto;border:3px solid var(--line);background:var(--bg);touch-action:none}
+.opt{display:block;width:100%;margin:8px 0;text-align:left;background:var(--panel);color:var(--fg)}
+.opt.good{background:var(--ok);color:var(--bg)}.opt.bad{opacity:.5}
+#carta{font-size:19px;line-height:1.65;white-space:pre-wrap;padding:6px}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:p 1.2s steps(2) infinite}@keyframes p{50%{opacity:.3}}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="toast" role="status"></div>
+<script>
+/* ===== TEXTOS EDITABLES ===== */
+const CARTA = `Daniel (o Gatito, como prefieras hoy):
+
+Este es el espacio para tus propias palabras. Escribe aquí lo que de verdad quieres decirle.
+
+Mientras tanto, esto es lo que ya sé que es verdad: gracias por ser parte de mis días, por escucharme, por aguantarme y por todas las tonterías que compartimos. Aunque seas un Gatito de tamaño considerable, contigo todo se siente más tranquilo y acompañado.
+
+Gracias por las risas, por los apodos, por las lasañas que algún día nos vamos a comer en serio y por ser un amigo increíble.
+
+Ojalá sigamos coleccionando bromas internas por muchos años más.
+
+Tu Minion oficial,
+ANGEL`;
+const SORPRESAS=[
+"Se ha detectado un gatito de altura considerable.",
+"Nivel de antojo de lasaña: crítico.",
+"Advertencia: este usuario consume cantidades sospechosas de Chocomilk.",
+"Logro desbloqueado: ser un amigo increíble.",
+"Aunque seas un Gatito de tamaño considerable, sigues siendo un Gatito.",
+"Gracias por ser parte de mis días y por todas las tonterías que compartimos.",
+"Dato oficial: contigo cualquier plan mejora, incluso uno que consiste en no hacer nada.",
+"Alerta: Minion intentando alcanzar el estante de arriba. Se solicita a Gatito.",
+"Daniel es la única persona con licencia para llamarme Minion. Úsala con responsabilidad.",
+"Si la lasaña fuera una persona, probablemente te caería bien.",
+"Tu sentido del humor ha sido auditado y aprobado con honores.",
+"Cumplido del día: eres de las personas más lindas que conozco, por dentro y por fuera.",
+"Reporte meteorológico: 90% de probabilidad de bromas malas con tu compañía.",
+"Sistema detecta que dices «ya casi voy» y llegas en 45 minutos. Aun así, te perdono.",
+"Chocomilk en el refrigerador: nivel de seguridad 'alto'. Se recomienda vigilar al Gatito.",
+"Eres el tipo de amigo con el que se puede hablar de todo o de nada, y las dos cosas están bien.",
+"Nota técnica: la altura de Daniel no cabe en el formulario. Se ampliará el formulario.",
+"Prueba de confianza completada: eres seguro, leal y buen oyente.",
+"Gracias por no cansarte de mis historias larguísimas.",
+"Mensaje del Minion: te mereces la lasaña más grande del mundo."];
+const TRIVIA=[
+{q:"¿Cómo le digo cariñosamente a Daniel?",o:["Jefe","Gatito","Torre","Profe"],a:1,ok:"Correcto. Gatito, con orgullo.",ko:"No. Es Gatito, y ya."},
+{q:"¿Cómo me llama Daniel cuando bromea por mi estatura?",o:["Minion","Enanita","Pulga","Hobbit"],a:0,ok:"Exacto. Minion oficial.",ko:"Casi. Pero la respuesta es Minion."},
+{q:"¿Cuál es su comida favorita?",o:["Sushi","Tacos","Lasaña","Ensalada"],a:2,ok:"Lasaña. Sin duda.",ko:"Error crítico: es la lasaña."},
+{q:"¿Qué bebida lo delata en cualquier refri?",o:["Café","Chocomilk","Jugo verde","Agua mineral"],a:1,ok:"Chocomilk. Evidencia suficiente.",ko:"Falso. Chocomilk, siempre Chocomilk."},
+{q:"¿Quién alcanza mejor el estante de arriba?",o:["Yo, claro","Daniel","Nadie","Una escalera"],a:1,ok:"Daniel, y sin esfuerzo.",ko:"Imposible. Daniel, evidentemente."},
+{q:"¿Qué tan increíble es esta amistad?",o:["Normal","Bastante","Muy","Nivel lasaña con doble queso"],a:3,ok:"Respuesta correcta. Todas lo eran, pero esa más.",ko:"Todas son correctas, pero la última es la mejor."}];
+const MSGS_FIN=["Necesitas más lasaña. Intenta otra vez.","Buen apetito. El Gatito aprueba.","Récord de antojo. Eres un Gatito legendario."];
+
+/* ===== BASE ===== */
+const $=s=>document.querySelector(s),app=$('#app');
+const seen=new Set();let tt;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+function win(title,body){return `<section class="win"><div class="bar"><span>${title}</span><span>[_][x]</span></div>${body}</section>`}
+const back='<button class="alt back" onclick="menu()">Volver al universo</button>';
+const CAT=`  /\\_/\\
+ ( o.o )  GATITO.EXE
+  > ^ <   v1.0 amistad`;
+function logro(k,t){if(!seen.has(k)){seen.add(k);toast('Logro desbloqueado: '+t+' ('+seen.size+'/6)')}}
+
+/* 1. INICIO */
+function boot(){
+app.innerHTML=win('GATITO.EXE','<pre class="cat">'+CAT+'</pre><h1>GATITO<br>.EXE</h1><p class="mono" id="bl">Iniciando…</p><div class="bell"><i id="bf"></i></div><button id="go" hidden onclick="menu()">Abrir el regalo</button><p class="mono" style="color:var(--mut)">Hecho por ANGEL especialmente para Daniel</p>');
+const L=["Escaneando altura del usuario…","Buscando lasañas en el área…","Cargando reservas de Chocomilk…","Calibrando bromas sobre Minions…","Usuario detectado: Gatito. Listo."];
+let i=0;const f=$('#bf'),l=$('#bl');
+const t=setInterval(()=>{f.style.width=(++i*20)+'%';l.textContent=L[i-1];if(i==5){clearInterval(t);$('#go').hidden=false;l.classList.add('pulse')}},650);}
+
+/* 2. MENÚ */
+function menu(){
+app.innerHTML=win('UNIVERSO','<pre class="cat">'+CAT+'</pre><h2>Hola, Daniel</h2><p>Elige a dónde quieres ir. Hay logros escondidos.</p><div class="grid">'+
+[["sorp","Máquina de sorpresas","Cumplidos y bromas"],["term","Terminal secreta","Prueba comandos"],["juego","Lasañas y Chocomilk","Minijuego"],["trivia","Trivia de amistad","¿Cuánto sabes?"],["carta","Carta final","Para ti"]].map(a=>`<button onclick="${a[0]}()">${a[1]}<small>${a[2]}</small></button>`).join('')+'</div><p class="mono" style="margin-top:14px">Logros: '+seen.size+' de 6</p>');
+window.scrollTo(0,0)}
+
+/* 3. SORPRESAS */
+let last=-1;
+function sorp(){app.innerHTML=win('SORPRESAS.DLL','<div class="msg" id="m">Presiona el botón para recibir un mensaje.</div><button onclick="nuevaSorp()">Dame una sorpresa</button>'+back)}
+function nuevaSorp(){let n;do{n=Math.floor(Math.random()*SORPRESAS.length)}while(n===last);last=n;$('#m').textContent=SORPRESAS[n];logro('sorp','Cazador de sorpresas')}
+
+/* 4. TERMINAL */
+const CMD={
+ayuda:()=>"Comandos: gatito, minion, lasana, chocomilk, altura, gracias, logro, amigo, sudo, limpiar, salir",
+gatito:()=>"Gatito detectado. Altura: considerable. Ternura: sospechosamente alta.",
+minion:()=>"Minion localizado. Estatura: compacta. Poder de convencimiento: máximo.",
+lasana:()=>"Nivel de antojo de lasaña: crítico. Se recomienda queso extra y silencio absoluto.",
+chocomilk:()=>"Advertencia: este usuario consume cantidades sospechosas de Chocomilk.",
+altura:()=>"Midiendo… Error: el sensor llega hasta el techo. Daniel sigue creciendo.",
+gracias:()=>"Gracias por ser parte de mis días y por todas las tonterías que compartimos.",
+logro:()=>"Logro desbloqueado: ser un amigo increíble.",
+amigo:()=>"Archivo secreto: Daniel es de esas personas que hacen mejor cualquier día. Fin del archivo.",
+sudo:()=>"Permiso denegado. Solo los Minions pueden usar sudo.",
+};
+function term(){
+app.innerHTML=win('TERMINAL_SECRETA','<div id="term">Bienvenido, Daniel. Escribe «ayuda».\n</div><p class="mono" style="color:var(--mut)">Pista: hay comandos con nombre de comida.</p>'+back);
+const t=$('#term');prompt_();
+function prompt_(){const d=document.createElement('div');d.innerHTML='&gt; <input aria-label="comando" autocomplete="off" autocapitalize="off" spellcheck="false">';t.appendChild(d);const i=d.querySelector('input');i.focus({preventScroll:true});
+i.onkeydown=e=>{if(e.key!=='Enter')return;const c=i.value.trim().toLowerCase().replace('ñ','n');i.disabled=true;
+if(c==='limpiar'){t.innerHTML=''}
+else if(c==='salir'){return menu()}
+else{const r=document.createElement('div');r.textContent=c?(CMD[c]?CMD[c]():'Comando no reconocido. Escribe «ayuda».'):'';t.appendChild(r);if(CMD[c])logro('term','Hacker de lasaña')}
+prompt_();t.scrollTop=t.scrollHeight}}}
+
+/* 5. MINIJUEGO */
+let raf;
+function juego(){
+app.innerHTML=win('LASAÑAS_Y_CHOCOMILK.EXE','<p>Mueve al Gatito con el dedo o el mouse. Atrapa lasañas y Chocomilk. Esquiva el brócoli. Tienes 30 segundos.</p><canvas id="cv" width="340" height="420"></canvas><p class="mono" id="sc">Puntos: 0</p><button onclick="juego()">Reiniciar</button> '+back);
+const c=$('#cv'),x=c.getContext('2d'),W=340,H=420;let px=W/2,pts=0,items=[],t0=performance.now(),lt=t0,sp=0,over=false;
+const mv=e=>{const r=c.getBoundingClientRect();px=Math.max(24,Math.min(W-24,(e.clientX-r.left)/r.width*W))};
+c.onpointermove=mv;c.onpointerdown=mv;
+cancelAnimationFrame(raf);
+function loop(n){const dt=Math.min(n-lt,50);lt=n;const left=30-(n-t0)/1000;
+sp+=dt;if(sp>520){sp=0;const r=Math.random();items.push({x:20+Math.random()*(W-40),y:-20,t:r<.4?'L':r<.75?'C':'B'})}
+x.clearRect(0,0,W,H);
+for(const it of items){it.y+=dt*.2+(30-left)*.004*dt/16;
+if(it.t==='L'){x.fillStyle='#e8b04a';x.fillRect(it.x-16,it.y-12,32,8);x.fillStyle='#c0392b';x.fillRect(it.x-16,it.y-4,32,8);x.fillStyle='#f6e7b0';x.fillRect(it.x-16,it.y+4,32,6)}
+else if(it.t==='C'){x.fillStyle='#6b3f1d';x.fillRect(it.x-10,it.y-16,20,32);x.fillStyle='#f6e7b0';x.fillRect(it.x-10,it.y-4,20,9)}
+else{x.font='28px serif';x.textAlign='center';x.fillText('🥦',it.x,it.y+10)}
+if(it.y>H-50&&it.y<H-14&&Math.abs(it.x-px)<30){it.d=1;pts+=it.t==='B'?-2:1;$('#sc').textContent='Puntos: '+pts;if(it.t==='B')toast('Brócoli esquivado… casi.')}
+}
+items=items.filter(i=>!i.d&&i.y<H+30);
+x.font='44px serif';x.textAlign='center';x.fillText('🐱',px,H-10);
+x.font='20px VT323,monospace';x.fillStyle=getComputedStyle(document.body).color;x.textAlign='left';x.fillText('Tiempo: '+Math.max(0,Math.ceil(left)),8,20);
+if(left<=0){const m=pts<12?0:pts<24?1:2;$('#sc').textContent='Final: '+pts+' puntos. '+MSGS_FIN[m];logro('juego','Devorador de lasañas');return}
+raf=requestAnimationFrame(loop)}
+raf=requestAnimationFrame(loop)}
+
+/* 6. TRIVIA */
+function trivia(){let i=0,s=0;
+function q(){if(i>=TRIVIA.length){app.innerHTML=win('TRIVIA.EXE','<h2>Resultado: '+s+'/'+TRIVIA.length+'</h2><p>'+(s>=5?'Amigo nivel experto. Examen aprobado.':s>=3?'Nada mal, Gatito. Se te quiere igual.':'Reprobado, pero la amistad sigue firme.')+'</p><button onclick="trivia()">Repetir</button> '+back);logro('trivia','Sabio de la amistad');return}
+const t=TRIVIA[i];app.innerHTML=win('PREGUNTA '+(i+1)+' DE '+TRIVIA.length,'<h2 style="font-size:30px">'+t.q+'</h2>'+t.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')+'<p class="mono" id="fb"></p>'+back);
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;document.querySelectorAll('.opt').forEach(o=>{o.disabled=true;if(+o.dataset.k===t.a)o.classList.add('good');else o.classList.add('bad')});if(k===t.a)s++;$('#fb').innerHTML=(k===t.a?t.ok:t.ko)+'<br><button onclick="">Siguiente</button>';$('#fb button').onclick=()=>{i++;q()}})}
+q()}
+
+/* 8. CARTA */
+function carta(){
+app.innerHTML=win('CARTA_FINAL.TXT','<div id="carta" contenteditable="true"></div>'+back);
+$('#carta').textContent=CARTA;logro('carta','Lector de cartas')}
+
+boot();
+</script>
+</body>
+</html>
